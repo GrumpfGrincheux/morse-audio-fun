@@ -114,13 +114,22 @@
       <div class="light" id="light"></div>
       <img class="visual" src="visuel.jpeg" alt="Визуал дорожки" />
     </div>
-
+    
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
+      <button id="restartBtn" type="button" aria-label="сначала" title="сначала">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+        </svg>
+      </button>
+      <button id="toggleBtn" type="button">
     <button id="toggleBtn" type="button">
       <svg id="btnIcon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8 5v14l11-7z" />
       </svg>
       <span id="btnText">слушать</span>
     </button>
+    </div>
+    
     <div class="status" id="status">готовый</div>
 
     <audio id="player" src="audio/morse-test-1.mp3" preload="metadata" crossorigin="anonymous"></audio>
@@ -129,6 +138,25 @@
   <script>
     const player = document.getElementById("player");
     const toggleBtn = document.getElementById("toggleBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    restartBtn.addEventListener("click", async () => {
+      try {
+        setupAudioGraph();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        player.currentTime = 0;
+        await player.play();
+        btnIcon.innerHTML = pauseSvg;
+        btnText.textContent = "пауза";
+        statusEl.innerHTML = `${speakerSvg}<span>воспроизведение…</span>`;
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(updateLight);
+      } catch (err) {
+        statusEl.textContent = "Не удается запустить аудио";
+      }
+    });
     const btnIcon = document.getElementById("btnIcon");
     const btnText = document.getElementById("btnText");
     const statusEl = document.getElementById("status");
