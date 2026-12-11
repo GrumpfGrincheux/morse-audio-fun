@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
   <style>
     :root {
       --glow: 0px;
-      --opacity: 0.15;
+      --opacity: 0.22;
     }
 
     * { box-sizing: border-box; }
@@ -42,13 +42,13 @@
 
     .light {
       position: absolute;
-      inset: -14px;
+      inset: -24px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 200, 90, 0.95) 0%, rgba(255, 140, 40, 0.35) 55%, transparent 75%);
-      filter: blur(calc(12px + var(--glow) * 0.4));
+      background: radial-gradient(circle, rgba(255, 24, 24, 0.98) 0%, rgba(210, 0, 0, 0.65) 55%, transparent 75%);
+      filter: blur(calc(16px + var(--glow) * 0.55));
       opacity: var(--opacity);
-      transform: scale(calc(0.96 + var(--glow) * 0.002));
-      transition: opacity 0.12s ease-out;
+      transform: scale(calc(0.98 + var(--glow) * 0.003));
+      transition: opacity 0.1s ease-out;
       pointer-events: none;
     }
 
@@ -61,6 +61,12 @@
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.12);
       background: #181c26;
+    }
+
+    .controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     button {
@@ -114,8 +120,8 @@
       <div class="light" id="light"></div>
       <img class="visual" src="visuel.jpeg" alt="Визуал дорожки" />
     </div>
-    
-    <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
+
+    <div class="controls">
       <button id="leftBtn" type="button" aria-label="сначала" title="сначала">
         <svg id="leftIcon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
@@ -128,7 +134,7 @@
         <span id="btnText">слушать</span>
       </button>
     </div>
-    
+
     <div class="status" id="status">готовый</div>
 
     <audio id="player" src="audio/morse-test-1.mp3" preload="metadata" crossorigin="anonymous"></audio>
@@ -136,58 +142,9 @@
 
   <script>
     const player = document.getElementById("player");
-    player.addEventListener("play", syncLeftBtn);
-    player.addEventListener("pause", syncLeftBtn);
-    player.addEventListener("ended", syncLeftBtn);
-    const toggleBtn = document.getElementById("toggleBtn");
     const leftBtn = document.getElementById("leftBtn");
     const leftIcon = document.getElementById("leftIcon");
-    const stopSvg = '<rect x="6" y="6" width="12" height="12" />';
-
-    function syncLeftBtn() {
-      const isPlaying = !player.paused && !player.ended;
-      if (isPlaying) {
-        leftIcon.innerHTML = stopSvg;
-        leftBtn.setAttribute("aria-label", "стоп");
-        leftBtn.setAttribute("title", "стоп");
-      } else {
-        leftIcon.innerHTML = replaySvg;
-        leftBtn.setAttribute("aria-label", "сначала");
-        leftBtn.setAttribute("title", "сначала");
-      }
-    }
-
-    leftBtn.addEventListener("click", async () => {
-      try {
-        setupAudioGraph();
-        if (audioCtx.state === "suspended") {
-          await audioCtx.resume();
-        }
-
-        if (!player.paused && !player.ended) {
-          player.pause();
-          player.currentTime = 0;
-          btnIcon.innerHTML = playSvg;
-          btnText.textContent = "слушать";
-          statusEl.textContent = "готовый";
-          cancelAnimationFrame(rafId);
-          updateLight();
-          syncLeftBtn();
-        } else {
-          player.currentTime = 0;
-          await player.play();
-          btnIcon.innerHTML = pauseSvg;
-          btnText.textContent = "пауза";
-          statusEl.innerHTML = `${speakerSvg}<span>воспроизведение…</span>`;
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(updateLight);
-          syncLeftBtn();
-        }
-        syncLeftBtn();
-      } catch (err) {
-        statusEl.textContent = "Не удается запустить аудио";
-      }
-    });
+    const toggleBtn = document.getElementById("toggleBtn");
     const btnIcon = document.getElementById("btnIcon");
     const btnText = document.getElementById("btnText");
     const statusEl = document.getElementById("status");
@@ -196,6 +153,7 @@
     const playSvg = '<path d="M8 5v14l11-7z" />';
     const pauseSvg = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />';
     const replaySvg = '<path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />';
+    const stopSvg = '<rect x="6" y="6" width="12" height="12" />';
     const speakerSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
 
     let audioCtx = null;
@@ -218,7 +176,7 @@
     function updateLight() {
       if (!analyser || player.paused || player.ended) {
         root.style.setProperty("--glow", "0px");
-        root.style.setProperty("--opacity", "0.15");
+        root.style.setProperty("--opacity", "0.22");
         return;
       }
 
@@ -227,14 +185,60 @@
       for (let i = 0; i < dataArray.length; i++) {
         sum += dataArray[i];
       }
-      const avg = sum / dataArray.length; // ~0 à 255
-      const normalized = Math.min(1, avg / 110);
+      const avg = sum / dataArray.length;
+      const normalized = Math.min(1, avg / 55);
 
-      root.style.setProperty("--glow", `${Math.round(normalized * 65)}px`);
-      root.style.setProperty("--opacity", (0.2 + normalized * 0.8).toFixed(2));
+      root.style.setProperty("--glow", `${Math.round(normalized * 110)}px`);
+      root.style.setProperty("--opacity", (0.25 + normalized * 0.75).toFixed(2));
 
       rafId = requestAnimationFrame(updateLight);
     }
+
+    function syncLeftBtn() {
+      const isPlaying = !player.paused && !player.ended;
+      if (isPlaying) {
+        leftIcon.innerHTML = stopSvg;
+        leftBtn.setAttribute("aria-label", "стоп");
+        leftBtn.setAttribute("title", "стоп");
+      } else {
+        leftIcon.innerHTML = replaySvg;
+        leftBtn.setAttribute("aria-label", "сначала");
+        leftBtn.setAttribute("title", "сначала");
+      }
+    }
+
+    player.addEventListener("play", syncLeftBtn);
+    player.addEventListener("pause", syncLeftBtn);
+    player.addEventListener("ended", syncLeftBtn);
+
+    leftBtn.addEventListener("click", async () => {
+      try {
+        setupAudioGraph();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+
+        if (!player.paused && !player.ended) {
+          player.pause();
+          player.currentTime = 0;
+          btnIcon.innerHTML = playSvg;
+          btnText.textContent = "слушать";
+          statusEl.textContent = "готовый";
+          cancelAnimationFrame(rafId);
+          updateLight();
+        } else {
+          player.currentTime = 0;
+          await player.play();
+          btnIcon.innerHTML = pauseSvg;
+          btnText.textContent = "пауза";
+          statusEl.innerHTML = `${speakerSvg}<span>воспроизведение…</span>`;
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateLight);
+        }
+      } catch (err) {
+        statusEl.textContent = "Не удается запустить аудио";
+      }
+    });
 
     toggleBtn.addEventListener("click", async () => {
       try {
@@ -268,7 +272,6 @@
       statusEl.textContent = "завершено";
       cancelAnimationFrame(rafId);
       updateLight();
-      syncLeftBtn();
     });
   </script>
 </body>
