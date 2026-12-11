@@ -91,8 +91,8 @@
       <img class="visual" src="visuel.jpg" alt="Visuel de la piste" />
     </div>
 
-    <button id="toggleBtn" type="button">Écouter</button>
-    <div class="status" id="status">Prêt</div>
+    <button id="toggleBtn" type="button">слушать</button>
+    <div class="status" id="status">готовый</div>
 
     <audio id="player" src="audio/morse-test-1.mp3" preload="metadata" crossorigin="anonymous"></audio>
   </main>
@@ -155,8 +155,8 @@
           rafId = requestAnimationFrame(updateLight);
         } else {
           player.pause();
-          toggleBtn.textContent = "Reprendre";
-          statusEl.textContent = "En pause";
+          toggleBtn.textContent = "продолжать";
+          statusEl.textContent = "на паузе";
           cancelAnimationFrame(rafId);
           updateLight();
         }
@@ -166,8 +166,8 @@
     });
 
     player.addEventListener("ended", () => {
-      toggleBtn.textContent = "Réécouter";
-      statusEl.textContent = "Terminé";
+      toggleBtn.textContent = "прослушать ещё раз";
+      statusEl.textContent = "завершено";
       cancelAnimationFrame(rafId);
       updateLight();
     });
