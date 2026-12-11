@@ -136,6 +136,9 @@
 
   <script>
     const player = document.getElementById("player");
+    player.addEventListener("play", syncLeftBtn);
+    player.addEventListener("pause", syncLeftBtn);
+    player.addEventListener("ended", syncLeftBtn);
     const toggleBtn = document.getElementById("toggleBtn");
     const leftBtn = document.getElementById("leftBtn");
     const leftIcon = document.getElementById("leftIcon");
