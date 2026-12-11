@@ -195,7 +195,13 @@
     }
 
     function syncLeftBtn() {
-      const isPlaying = !player.paused && !player.ended;
+      if (player.ended) {
+        leftBtn.style.display = "none";
+        return;
+      }
+
+      leftBtn.style.display = "";
+      const isPlaying = !player.paused;
       if (isPlaying) {
         leftIcon.innerHTML = stopSvg;
         leftBtn.setAttribute("aria-label", "стоп");
