@@ -116,8 +116,8 @@
     </div>
     
     <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
-      <button id="restartBtn" type="button" aria-label="сначала" title="сначала">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+      <button id="leftBtn" type="button" aria-label="сначала" title="сначала">
+        <svg id="leftIcon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
         </svg>
       </button>
@@ -137,21 +137,50 @@
   <script>
     const player = document.getElementById("player");
     const toggleBtn = document.getElementById("toggleBtn");
-    const restartBtn = document.getElementById("restartBtn");
+    const leftBtn = document.getElementById("leftBtn");
+    const leftIcon = document.getElementById("leftIcon");
+    const stopSvg = '<rect x="6" y="6" width="12" height="12" />';
 
-    restartBtn.addEventListener("click", async () => {
+    function syncLeftBtn() {
+      const isPlaying = !player.paused && !player.ended;
+      if (isPlaying) {
+        leftIcon.innerHTML = stopSvg;
+        leftBtn.setAttribute("aria-label", "стоп");
+        leftBtn.setAttribute("title", "стоп");
+      } else {
+        leftIcon.innerHTML = replaySvg;
+        leftBtn.setAttribute("aria-label", "сначала");
+        leftBtn.setAttribute("title", "сначала");
+      }
+    }
+
+    leftBtn.addEventListener("click", async () => {
       try {
         setupAudioGraph();
         if (audioCtx.state === "suspended") {
           await audioCtx.resume();
         }
-        player.currentTime = 0;
-        await player.play();
-        btnIcon.innerHTML = pauseSvg;
-        btnText.textContent = "пауза";
-        statusEl.innerHTML = `${speakerSvg}<span>воспроизведение…</span>`;
-        cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(updateLight);
+
+        if (!player.paused && !player.ended) {
+          player.pause();
+          player.currentTime = 0;
+          btnIcon.innerHTML = playSvg;
+          btnText.textContent = "слушать";
+          statusEl.textContent = "готовый";
+          cancelAnimationFrame(rafId);
+          updateLight();
+          syncLeftBtn();
+        } else {
+          player.currentTime = 0;
+          await player.play();
+          btnIcon.innerHTML = pauseSvg;
+          btnText.textContent = "пауза";
+          statusEl.innerHTML = `${speakerSvg}<span>воспроизведение…</span>`;
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateLight);
+          syncLeftBtn();
+        }
+        syncLeftBtn();
       } catch (err) {
         statusEl.textContent = "Не удается запустить аудио";
       }
@@ -236,6 +265,7 @@
       statusEl.textContent = "завершено";
       cancelAnimationFrame(rafId);
       updateLight();
+      syncLeftBtn();
     });
   </script>
 </body>
