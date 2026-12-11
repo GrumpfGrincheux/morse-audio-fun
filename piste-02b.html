@@ -42,13 +42,13 @@
 
     .light {
       position: absolute;
-      inset: -24px;
+      inset: -14px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 24, 24, 0.98) 0%, rgba(210, 0, 0, 0.65) 55%, transparent 75%);
-      filter: blur(calc(16px + var(--glow) * 0.55));
+      background: radial-gradient(circle, rgba(255, 200, 90, 0.95) 0%, rgba(255, 140, 40, 0.35) 55%, transparent 75%);
+      filter: blur(calc(12px + var(--glow) * 0.4));
       opacity: var(--opacity);
-      transform: scale(calc(0.98 + var(--glow) * 0.003));
-      transition: opacity 0.1s ease-out;
+      transform: scale(calc(0.96 + var(--glow) * 0.002));
+      transition: opacity 0.12s ease-out;
       pointer-events: none;
     }
 
@@ -181,6 +181,7 @@
           statusEl.innerHTML = `${speakerSvg}<span>воспроизведение…</span>`;
           cancelAnimationFrame(rafId);
           rafId = requestAnimationFrame(updateLight);
+          syncLeftBtn();
         }
         syncLeftBtn();
       } catch (err) {
@@ -227,9 +228,9 @@
         sum += dataArray[i];
       }
       const avg = sum / dataArray.length; // ~0 à 255
-      const normalized = Math.min(1, avg / (();
+      const normalized = Math.min(1, avg / 110);
 
-      root.style.setProperty("--glow", `${Math.round(normalized * 110)}px`);
+      root.style.setProperty("--glow", `${Math.round(normalized * 65)}px`);
       root.style.setProperty("--opacity", (0.2 + normalized * 0.8).toFixed(2));
 
       rafId = requestAnimationFrame(updateLight);
@@ -267,6 +268,7 @@
       statusEl.textContent = "завершено";
       cancelAnimationFrame(rafId);
       updateLight();
+      syncLeftBtn();
     });
   </script>
 </body>
